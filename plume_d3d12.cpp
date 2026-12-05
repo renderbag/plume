@@ -631,15 +631,21 @@ namespace plume {
         // Use graphics pipeline states.
         if (stages == RenderBarrierStage::GRAPHICS) {
             if (accessBits == RenderBufferAccess::READ) {
+                D3D12_RESOURCE_STATES resourceStates = D3D12_RESOURCE_STATE_COMMON;
+
                 if (bufferFlags & (RenderBufferFlag::VERTEX | RenderBufferFlag::CONSTANT)) {
-                    return D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER;
+                    resourceStates |= D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER;
                 }
 
                 if (bufferFlags & RenderBufferFlag::INDEX) {
-                    return D3D12_RESOURCE_STATE_INDEX_BUFFER;
+                    resourceStates |= D3D12_RESOURCE_STATE_INDEX_BUFFER;
                 }
 
-                return D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+                if (bufferFlags & (RenderBufferFlag::STORAGE | RenderBufferFlag::FORMATTED)) {
+                    resourceStates |= D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE;
+                }
+
+                return resourceStates;
             }
         }
 
@@ -654,7 +660,7 @@ namespace plume {
         case RenderTextureLayout::SHADER_READ:
             switch (stages) {
             case RenderBarrierStage::GRAPHICS:
-                return D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+                return D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE;
             case RenderBarrierStage::COMPUTE:
                 return D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
             default:
