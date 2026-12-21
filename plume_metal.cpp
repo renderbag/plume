@@ -2816,9 +2816,6 @@ namespace plume {
         // For partial clears, do our own quad-based clear
         checkActiveRenderEncoder();
 
-        // Store state cache
-        const auto previousCache = stateCache;
-
         // Process clears
         activeRenderEncoder->pushDebugGroup(MTLSTR("ColorClear"));
 
@@ -2883,9 +2880,9 @@ namespace plume {
 
         activeRenderEncoder->popDebugGroup();
 
-        // Restore previous state if we had one
-        stateCache = previousCache;
+        // Clear state cache so pipeline configuration is applied again
         dirtyGraphicsState.setAll();
+        stateCache.reset();
     }
 
     void MetalCommandList::clearDepthStencil(const bool clearDepth, const bool clearStencil, const float depthValue, const uint32_t stencilValue, const RenderRect *clearRects, const uint32_t clearRectsCount) {
@@ -2915,9 +2912,6 @@ namespace plume {
 
             // For partial clears, do our own quad-based clear
             checkActiveRenderEncoder();
-
-            // Store state cache
-            auto previousCache = stateCache;
 
             // Process clears
             activeRenderEncoder->pushDebugGroup(MTLSTR("DepthClear"));
@@ -2982,9 +2976,9 @@ namespace plume {
 
             activeRenderEncoder->popDebugGroup();
 
-            // Restore previous state if we had one
-            stateCache = previousCache;
+            // Clear state cache so pipeline configuration is applied again
             dirtyGraphicsState.setAll();
+            stateCache.reset();
         }
     }
 
